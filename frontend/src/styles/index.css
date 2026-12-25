@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "slabsaver";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #faf8f3;
+  --color-base-200: #f0ebdd;
+  --color-base-300: #e2dac8;
+  --color-base-content: #2a2420;
+  --color-primary: #1f3d2b;
+  --color-primary-content: #faf8f3;
+  --color-secondary: #3e6b4f;
+  --color-secondary-content: #fffdf9;
+  --color-accent: #c9a86a;
+  --color-accent-content: #2a2420;
+  --color-neutral: #2a2420;
+  --color-neutral-content: #faf8f3;
+  --color-error: #9b2c2c;
+  --color-error-content: #fffdf9;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+  --border: 1px;
+}
+
+@theme {
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-display: "Fraunces Variable", serif;
+  --color-muted: #6b6258;
+  --color-card: #fffdf9;
+  --color-mist: #e3ebe2;
+}
+
+body { font-family: var(--font-sans); }
+h1, h2 { font-family: var(--font-display); }
+
+/* Login and sign up shrink evenly on shorter screens, so they fit without scrolling.
+   Sizes are in rem, so changing the root font size scales the whole design. */
+html:has(.auth-page) { font-size: clamp(11px, 2dvh, 16px); }
+@media (min-width: 64rem) {
+  html:has(.auth-page) { font-size: clamp(11px, 2.2dvh, 16px); }
+}
