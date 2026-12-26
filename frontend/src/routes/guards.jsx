@@ -12,7 +12,7 @@ function Loading() {
 export function GuestOnly() {
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
-  return user ? <Navigate to="/" replace /> : <Outlet />;
+  return user ? <Navigate to="/planner" replace /> : <Outlet />;
 }
 
 export function RequireUser() {

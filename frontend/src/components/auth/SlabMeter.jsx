@@ -90,7 +90,7 @@ export default function SlabMeter() {
               type="button"
               aria-pressed={active}
               onClick={() => toggle(name)}
-              className={`btn btn-sm flex-1 rounded-full ${active ? "btn-primary" : "btn-outline border-base-300"}`}
+              className={`btn btn-sm flex-auto whitespace-nowrap rounded-full ${active ? "btn-primary" : "btn-outline border-base-300"}`}
             >
               <Icon size={15} aria-hidden="true" />
               {name} {units}
