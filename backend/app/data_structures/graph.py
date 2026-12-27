@@ -2,6 +2,7 @@
 
 from app.data_structures.array import DynamicArray
 from app.data_structures.queue import Queue
+from app.data_structures.heap import MinHeap
 
 class Graph:
     def __init__(self, size):
@@ -35,3 +36,27 @@ class Graph:
                     seen[neighbor] = True
                     waiting.enqueue(neighbor)
         return seen 
+    def minimum_spanning_tree(self, start, skip=()):
+        """Prim: return (wires, total cost). Points in skip are switched off."""
+        seen = DynamicArray(False for _ in range(len(self)))
+        options = MinHeap()
+        wires = DynamicArray()
+        total = 0
+        node = start
+
+        while True:
+            seen[node] = True
+            for neighbor, cost in self.neighbors(node):
+                if not seen[neighbor] and neighbor not in skip:
+                    options.push(cost, (node, neighbor, cost))
+
+            while len(options):
+                a, b, cost = options.pop()
+                if not seen[b]:
+                    break
+            else:
+                return wires, total
+
+            wires.append((a, b, cost))
+            total += cost
+            node = b
