@@ -9,16 +9,18 @@ router = APIRouter(prefix="/api/wiring", tags=["wiring"])
 
 class Room(BaseModel):
     name: str = Field(min_length=1, max_length=40)
-    cost: float = Field(ge=0)
+    length: float = Field(ge=0)
 
 
 class WiringIn(BaseModel):
     rooms: list[Room] = Field(max_length=50)
     solar_on: bool
     peak_hours: bool
-    solar_cost: float = Field(ge=0)
-    grid_cost: float = Field(ge=0)
-    peak_cost: float = Field(ge=0)
+    solar_length: float = Field(ge=0)
+    grid_length: float = Field(ge=0)
+    solar_rate: float = Field(ge=0)
+    grid_rate: float = Field(ge=0)
+    peak_rate: float = Field(ge=0)
 
 
 @router.post("")

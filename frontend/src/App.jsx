@@ -5,6 +5,7 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Planner from "./pages/Planner";
 import SignUp from "./pages/SignUp";
+import Solar from "./pages/Solar";
 import { GuestOnly, RequireUser } from "./routes/guards";
 
 export default function App() {
@@ -20,7 +21,7 @@ export default function App() {
           <Route path="/planner" element={<Planner />} />
           <Route path="/alerts" element={<ComingSoon title="High-bill alerts and search" text="See your heaviest appliances and search them by units. Uses a heap and a binary search tree." />} />
           <Route path="/history" element={<ComingSoon title="Monthly history" text="Keep past bills and see how usage changes. Uses a linked list." />} />
-          <Route path="/solar" element={<ComingSoon title="Solar and wiring paths" text="Explore how power reaches each room. Uses a graph and a minimum spanning tree." />} />
+          <Route path="/solar" element={<Solar />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
