@@ -1,6 +1,8 @@
 from app.db.database import connect
 
-FIELDS = ("name", "watts", "hours", "importance", "start_hour")
+FIELDS = ("name", "watts", "hours", "importance", "start_hour", "quantity", "days")
+COLUMNS = ", ".join(FIELDS)
+MARKS = ", ".join("?" for _ in FIELDS)
 DEFAULT_LIMIT = 200
 
 
@@ -24,17 +26,16 @@ def list_all(user_id):
 def add(user_id, data):
     with connect() as db:
         db.execute(
-            "INSERT INTO appliances (user_id, name, watts, hours, importance, start_hour) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
+            f"INSERT INTO appliances (user_id, {COLUMNS}) VALUES (?, {MARKS})",
             (user_id, *(data[field] for field in FIELDS)),
         )
 
 
 def update(user_id, appliance_id, data):
+    changes = ", ".join(f"{field} = ?" for field in FIELDS)
     with connect() as db:
         db.execute(
-            "UPDATE appliances SET name = ?, watts = ?, hours = ?, importance = ?, start_hour = ? "
-            "WHERE id = ? AND user_id = ?",
+            f"UPDATE appliances SET {changes} WHERE id = ? AND user_id = ?",
             (*(data[field] for field in FIELDS), appliance_id, user_id),
         )
 
@@ -51,7 +52,6 @@ def restore(user_id, monthly_units, appliances):
         db.execute("DELETE FROM appliances WHERE user_id = ?", (user_id,))
         for item in appliances:
             db.execute(
-                "INSERT INTO appliances (id, user_id, name, watts, hours, importance, start_hour) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                f"INSERT INTO appliances (id, user_id, {COLUMNS}) VALUES (?, ?, {MARKS})",
                 (item["id"], user_id, *(item[field] for field in FIELDS)),
             )
