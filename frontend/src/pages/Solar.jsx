@@ -36,8 +36,17 @@ function Distance({ label, value, onChange }) {
   );
 }
 
+function RemoveButton({ label, onClick }) {
+  return (
+    <button type="button" className="btn btn-ghost btn-square text-error" aria-label={label} onClick={onClick}>
+      <Trash2 size={16} aria-hidden="true" />
+    </button>
+  );
+}
+
 export default function Solar() {
   const [rooms, setRooms] = useState([{ id: 1, name: "", distance: medium }]);
+  const [links, setLinks] = useState([]);
   const [form, setForm] = useState({
     solar: medium, grid: medium,
     solar_rate: "", grid_rate: "", peak_rate: "",
@@ -50,8 +59,20 @@ export default function Solar() {
   const clear = () => { setResult(null); setError(""); };
   const set = (key, value) => { clear(); setForm({ ...form, [key]: value }); };
   const changeRooms = (next) => { clear(); setRooms(next); };
+  const changeLinks = (next) => { clear(); setLinks(next); };
   const editRoom = (id, key, value) =>
     changeRooms(rooms.map((r) => (r.id === id ? { ...r, [key]: value } : r)));
+  const editLink = (id, key, value) =>
+    changeLinks(links.map((l) => (l.id === id ? { ...l, [key]: value } : l)));
+
+  // Removing a room also removes the connections that used it.
+  const removeRoom = (id) => {
+    changeRooms(rooms.filter((r) => r.id !== id));
+    changeLinks(links.filter((l) => l.from !== String(id) && l.to !== String(id)));
+  };
+
+  // Connections remember room ids, so renaming a room doesn't break them.
+  const roomName = (id) => rooms.find((r) => String(r.id) === id)?.name.trim() ?? "";
 
   async function submit(event) {
     event.preventDefault();
@@ -59,6 +80,7 @@ export default function Solar() {
     try {
       setResult(await getWiring({
         rooms: rooms.map((r) => ({ name: r.name.trim(), length: metres(r.distance) })),
+        links: links.map((l) => ({ from: roomName(l.from), to: roomName(l.to), length: metres(l.distance) })),
         solar_on: form.solarOn,
         peak_hours: form.peak,
         solar_length: metres(form.solar),
@@ -86,6 +108,16 @@ export default function Solar() {
         checked={form[key]} onChange={(e) => set(key, e.target.checked)} />
       {label}
     </label>
+  );
+
+  const roomSelect = (link, key, label) => (
+    <select className="select w-40" aria-label={label} required value={link[key]}
+      onChange={(e) => editLink(link.id, key, e.target.value)}>
+      <option value="">{label}</option>
+      {rooms.map((r, i) => (
+        <option key={r.id} value={String(r.id)}>{r.name || `Room ${i + 1}`}</option>
+      ))}
+    </select>
   );
 
   return (
@@ -119,16 +151,33 @@ export default function Solar() {
                     value={room.name} onChange={(e) => editRoom(room.id, "name", e.target.value)} />
                   <Distance label="Room distance from main board" value={room.distance}
                     onChange={(v) => editRoom(room.id, "distance", v)} />
-                  <button type="button" className="btn btn-ghost btn-square text-error" aria-label="Remove room"
-                    onClick={() => changeRooms(rooms.filter((r) => r.id !== room.id))}>
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
+                  <RemoveButton label="Remove room" onClick={() => removeRoom(room.id)} />
+                </div>
+              ))}
+              <button type="button" className="btn btn-outline btn-primary"
+                onClick={() => changeRooms([...rooms, { id: Date.now(), name: "", distance: medium }])}>
+                <Plus size={16} aria-hidden="true" /> Add room
+              </button>
+            </div>
+          </Card>
+
+          <Card title="Room connections (optional)">
+            <div className="space-y-3">
+              <p className="text-sm">Add these if two rooms are close to each other.</p>
+              {links.map((link) => (
+                <div key={link.id} className="flex flex-wrap gap-2">
+                  {roomSelect(link, "from", "From room")}
+                  {roomSelect(link, "to", "To room")}
+                  <Distance label="Distance between rooms" value={link.distance}
+                    onChange={(v) => editLink(link.id, "distance", v)} />
+                  <RemoveButton label="Remove connection"
+                    onClick={() => changeLinks(links.filter((l) => l.id !== link.id))} />
                 </div>
               ))}
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn btn-outline btn-primary"
-                  onClick={() => changeRooms([...rooms, { id: Date.now(), name: "", distance: medium }])}>
-                  <Plus size={16} aria-hidden="true" /> Add room
+                <button type="button" className="btn btn-outline btn-primary" disabled={rooms.length < 2}
+                  onClick={() => changeLinks([...links, { id: Date.now(), from: "", to: "", distance: medium }])}>
+                  <Plus size={16} aria-hidden="true" /> Add connection
                 </button>
                 <button type="submit" className="btn btn-primary">
                   <Zap size={16} aria-hidden="true" /> Show wiring paths
