@@ -1,7 +1,7 @@
 import { CircleAlert, Plus, Trash2, Zap } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
-import { getWiring } from "../api/wiring";
+import { useEffect, useState } from "react";
+import { getWiring, loadForm, saveForm } from "../api/wiring";
 import WiringGraph from "./WiringGraph";
 
 const medium = { choice: "10", exact: "" };
@@ -55,6 +55,30 @@ export default function Solar() {
   });
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  // Bring back what was saved last time.
+  useEffect(() => {
+    loadForm()
+      .then((saved) => {
+        if (saved) {
+          setRooms(saved.rooms);
+          setLinks(saved.links);
+          setForm(saved.form);
+        }
+        setLoaded(true);
+      })
+      .catch((problem) => setError(problem.message));
+  }, []);
+
+  // Save shortly after the last change. Nothing is saved until loading has worked.
+  useEffect(() => {
+    if (!loaded) return;
+    const timer = setTimeout(() => {
+      saveForm({ rooms, links, form }).catch((problem) => setError(problem.message));
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [rooms, links, form, loaded]);
 
   // Any change hides the old result, so it never shows outdated numbers.
   const clear = () => { setResult(null); setError(""); };
@@ -122,6 +146,10 @@ export default function Solar() {
       ))}
     </select>
   );
+
+  if (!loaded && !error) {
+    return <span className="loading loading-spinner loading-lg text-primary" aria-label="Loading" />;
+  }
 
   return (
     <form onSubmit={submit} className="space-y-6">
