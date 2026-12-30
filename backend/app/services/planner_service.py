@@ -26,21 +26,34 @@ def units(amount):
     return round(amount / UNIT, 2)
 
 
+def power(item):
+    """Total watts for all copies of an appliance."""
+    return item["watts"] * item.get("quantity", 1)
+
+
+def days_in_month(item):
+    """About how many of the 30 days it is used, from its ticked weekdays."""
+    return round(DAYS * item.get("days", "1111111").count("1") / 7)
+
+
 def build_plan(monthly_units, appliances):
     """Greedy plan: most important first; on a tie, the one that uses less."""
     heap = MaxHeap()
     for item in appliances:
-        halves = int(item["hours"] * 2)
-        heap.push((item["importance"], -item["watts"] * halves, -item["id"]), item)
+        monthly = power(item) * int(item["hours"] * 2) * days_in_month(item)
+        heap.push((item["importance"], -monthly, -item["id"]), item)
 
-    budget = monthly_units * UNIT // DAYS
+    budget = monthly_units * UNIT
     remaining = budget
+    wanted_total = 0
     rows = DynamicArray()
     while len(heap):
         item = heap.pop()
+        watts, days = power(item), days_in_month(item)
         wanted = int(item["hours"] * 2)
-        given = min(wanted, remaining // item["watts"])
-        remaining -= given * item["watts"]
+        given = min(wanted, remaining // (watts * days))
+        remaining -= given * watts * days
+        wanted_total += wanted * watts * days
 
         # Hourly table: 24 slots, each holding how much of that hour is on (0, 0.5 or 1).
         table = DynamicArray(0 for _ in range(24))
@@ -57,20 +70,19 @@ def build_plan(monthly_units, appliances):
             "importance": item["importance"],
             "wanted_hours": wanted / 2,
             "planned_hours": given / 2,
-            "daily_units": units(given * item["watts"]),
+            "daily_units": units(given * watts),
             "status": "full" if given == wanted else "reduced" if given else "off",
             "schedule": list(table),
         })
 
     used = budget - remaining
-    wanted_total = sum(item["watts"] * int(item["hours"] * 2) for item in appliances)
     return {
         "rows": list(rows),
-        "daily_budget": units(budget),
-        "daily_planned": units(used),
-        "daily_spare": units(remaining),
-        "monthly_planned": units(used * DAYS),
-        "monthly_wanted": units(wanted_total * DAYS),
+        "daily_budget": units(budget // DAYS),
+        "daily_planned": units(used // DAYS),
+        "daily_spare": units(remaining // DAYS),
+        "monthly_planned": units(used),
+        "monthly_wanted": units(wanted_total),
     }
 
 
@@ -149,7 +161,7 @@ class PlannerService:
         on_today = {row["id"]: row["planned_hours"] for row in plan["rows"]}
         while len(waiting):
             item, hours = waiting.dequeue()
-            cost = item["watts"] * int(hours * 2)
+            cost = power(item) * int(hours * 2)
             reason = None
             if on_today[item["id"]] + hours > 24:
                 reason = "a day only has 24 hours"

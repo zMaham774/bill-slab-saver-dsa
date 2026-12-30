@@ -41,3 +41,10 @@ class MaxHeap:
                 items[parent], items[largest] = items[largest], items[parent]
                 parent = largest
         return top[1]
+
+
+class MinHeap(MaxHeap):
+    """Like MaxHeap, but pop() returns the value with the LOWEST priority."""
+
+    def push(self, priority, value):
+        super().push(-priority, value)    

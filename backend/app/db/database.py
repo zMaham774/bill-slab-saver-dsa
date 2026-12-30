@@ -45,3 +45,9 @@ def connect():
 def init_db():
     with connect() as db:
         db.executescript(SCHEMA)
+        # Add the new columns to databases that were created without them.
+        columns = {row["name"] for row in db.execute("PRAGMA table_info(appliances)")}
+        if "quantity" not in columns:
+            db.execute("ALTER TABLE appliances ADD COLUMN quantity INTEGER NOT NULL DEFAULT 1")
+        if "days" not in columns:
+            db.execute("ALTER TABLE appliances ADD COLUMN days TEXT NOT NULL DEFAULT '1111111'")
