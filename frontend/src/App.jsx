@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
 import Alerts from "./pages/Alerts";
-import ComingSoon from "./pages/ComingSoon";
+import History from "./pages/History";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Planner from "./pages/Planner";
@@ -21,7 +21,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/planner" element={<Planner />} />
           <Route path="/alerts" element={<Alerts />} />
-          <Route path="/history" element={<ComingSoon title="Monthly history" text="Keep past bills and see how usage changes. Uses a linked list." />} />
+          <Route path="/history" element={<History />} />
           <Route path="/solar" element={<Solar />} />
         </Route>
       </Route>
