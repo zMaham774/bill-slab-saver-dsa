@@ -1,8 +1,12 @@
-"""A hand-written binary search tree, used to look users up by email.
+"""A hand-written binary search tree, used to look users up by email
+and to find appliances within a range of units.
 
 Loops are used instead of recursion, so a lopsided tree can't hit
 Python's recursion limit.
 """
+
+from app.data_structures.array import DynamicArray
+from app.data_structures.stack import Stack
 
 
 class _Node:
@@ -48,3 +52,19 @@ class BinarySearchTree:
                 return node.value
             node = node.left if key < node.key else node.right
         return None
+
+    def between(self, low, high):
+        """Return the values with keys from low to high, smallest first."""
+        found = DynamicArray()
+        path = Stack()
+        node = self._root
+        while node is not None or len(path):
+            while node is not None:
+                path.push(node)
+                # Smaller keys are only worth visiting if this one is above low.
+                node = node.left if node.key > low else None
+            node = path.pop()
+            if low <= node.key <= high:
+                found.append(node.value)
+            node = node.right if node.key < high else None
+        return found
