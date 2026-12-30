@@ -32,6 +32,13 @@ CREATE TABLE IF NOT EXISTS wiring (
     user_id INTEGER PRIMARY KEY REFERENCES users(id),
     data    TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS bills (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    month   TEXT NOT NULL,
+    units   INTEGER NOT NULL,
+    amount  REAL NOT NULL,
+    PRIMARY KEY (user_id, month)
+);
 """
 
 
