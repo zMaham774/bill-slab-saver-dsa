@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
+import Alerts from "./pages/Alerts";
 import ComingSoon from "./pages/ComingSoon";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -19,7 +20,7 @@ export default function App() {
       <Route element={<RequireUser />}>
         <Route element={<AppLayout />}>
           <Route path="/planner" element={<Planner />} />
-          <Route path="/alerts" element={<ComingSoon title="High-bill alerts and search" text="See your heaviest appliances and search them by units. Uses a heap and a binary search tree." />} />
+          <Route path="/alerts" element={<Alerts />} />
           <Route path="/history" element={<ComingSoon title="Monthly history" text="Keep past bills and see how usage changes. Uses a linked list." />} />
           <Route path="/solar" element={<Solar />} />
         </Route>

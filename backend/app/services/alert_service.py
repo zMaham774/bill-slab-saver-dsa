@@ -19,8 +19,10 @@ def build_alerts(appliances, low=0, high=1_000_000):
 
     heap = MaxHeap()
     tree = BinarySearchTree()
+    total = 0
     for item in appliances:
         used = monthly_units(item)
+        total += used
         row = {"id": item["id"], "name": item["name"], "units": used}
         heap.push(used, row)
         # The id keeps two appliances with equal units from replacing each other.
@@ -31,8 +33,10 @@ def build_alerts(appliances, low=0, high=1_000_000):
         biggest.append(heap.pop())
 
     matches = tree.between((low, 0), (high, float("inf")))
-    return {"biggest": list(biggest), "matches": list(matches)}
+    return {"biggest": list(biggest), "matches": list(matches), "total": round(total, 2)}
 
 
 def alerts_for(user_id, low, high):
-    return build_alerts(repository.list_all(user_id), low, high)
+    result = build_alerts(repository.list_all(user_id), low, high)
+    result["limit"] = repository.get_limit(user_id)
+    return result
