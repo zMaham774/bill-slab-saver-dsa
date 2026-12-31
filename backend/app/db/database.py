@@ -28,6 +28,10 @@ CREATE TABLE IF NOT EXISTS appliances (
     importance INTEGER NOT NULL,
     start_hour INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS wiring (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    data    TEXT NOT NULL
+);
 """
 
 

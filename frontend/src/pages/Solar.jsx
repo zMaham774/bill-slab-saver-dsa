@@ -1,7 +1,8 @@
 import { CircleAlert, Plus, Trash2, Zap } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
-import { getWiring } from "../api/wiring";
+import { useEffect, useState } from "react";
+import { getWiring, loadForm, saveForm } from "../api/wiring";
+import WiringGraph from "./WiringGraph";
 
 const medium = { choice: "10", exact: "" };
 const metres = (d) => Number(d.choice === "exact" ? d.exact : d.choice);
@@ -54,6 +55,30 @@ export default function Solar() {
   });
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  // Bring back what was saved last time.
+  useEffect(() => {
+    loadForm()
+      .then((saved) => {
+        if (saved) {
+          setRooms(saved.rooms);
+          setLinks(saved.links);
+          setForm(saved.form);
+        }
+        setLoaded(true);
+      })
+      .catch((problem) => setError(problem.message));
+  }, []);
+
+  // Save shortly after the last change. Nothing is saved until loading has worked.
+  useEffect(() => {
+    if (!loaded) return;
+    const timer = setTimeout(() => {
+      saveForm({ rooms, links, form }).catch((problem) => setError(problem.message));
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [rooms, links, form, loaded]);
 
   // Any change hides the old result, so it never shows outdated numbers.
   const clear = () => { setResult(null); setError(""); };
@@ -77,18 +102,20 @@ export default function Solar() {
   async function submit(event) {
     event.preventDefault();
     clear();
+    const sent = {
+      rooms: rooms.map((r) => ({ name: r.name.trim(), length: metres(r.distance) })),
+      links: links.map((l) => ({ from: roomName(l.from), to: roomName(l.to), length: metres(l.distance) })),
+      solar_on: form.solarOn,
+      peak_hours: form.peak,
+      solar_length: metres(form.solar),
+      grid_length: metres(form.grid),
+      solar_rate: Number(form.solar_rate),
+      grid_rate: Number(form.grid_rate),
+      peak_rate: Number(form.peak_rate),
+    };
     try {
-      setResult(await getWiring({
-        rooms: rooms.map((r) => ({ name: r.name.trim(), length: metres(r.distance) })),
-        links: links.map((l) => ({ from: roomName(l.from), to: roomName(l.to), length: metres(l.distance) })),
-        solar_on: form.solarOn,
-        peak_hours: form.peak,
-        solar_length: metres(form.solar),
-        grid_length: metres(form.grid),
-        solar_rate: Number(form.solar_rate),
-        grid_rate: Number(form.grid_rate),
-        peak_rate: Number(form.peak_rate),
-      }));
+      const data = await getWiring(sent);
+      setResult({ ...data, sent });
     } catch (problem) {
       setError(problem.message);
     }
@@ -120,6 +147,10 @@ export default function Solar() {
     </select>
   );
 
+  if (!loaded && !error) {
+    return <span className="loading loading-spinner loading-lg text-primary" aria-label="Loading" />;
+  }
+
   return (
     <form onSubmit={submit} className="space-y-6">
       <div className="rounded-3xl bg-primary p-8 text-primary-content">
@@ -142,7 +173,7 @@ export default function Solar() {
           </div>
         </Card>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card title="Rooms">
             <div className="space-y-3">
               {rooms.map((room) => (
@@ -193,15 +224,21 @@ export default function Solar() {
           </Card>
 
           {result && (
-            <Card title="Chosen wires">
-              <ul className="space-y-1">
-                {result.wires.map((wire) => (
-                  <li key={wire.to}>{wire.from} → {wire.to}: {wire.length} m</li>
-                ))}
-              </ul>
-              <p className="mt-3 font-semibold text-primary">Estimated wire length: {result.total_length} m</p>
-              <p>Current rate: {result.rate} per unit</p>
-            </Card>
+            <>
+              <Card title="Wiring graph">
+                <WiringGraph rooms={result.sent.rooms} links={result.sent.links} wires={result.wires} />
+                <p className="text-sm">Solid lines are the chosen wires. Dashed lines were not needed.</p>
+              </Card>
+              <Card title="Chosen wires">
+                <ul className="space-y-1">
+                  {result.wires.map((wire) => (
+                    <li key={wire.to}>{wire.from} → {wire.to}: {wire.length} m</li>
+                  ))}
+                </ul>
+                <p className="mt-3 font-semibold text-primary">Estimated wire length: {result.total_length} m</p>
+                <p>Current rate: {result.rate} per unit</p>
+              </Card>
+            </>
           )}
         </div>
       </div>

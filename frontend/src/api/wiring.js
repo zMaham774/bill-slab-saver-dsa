@@ -1,10 +1,10 @@
-export async function getWiring(details) {
+async function request(path = "", method = "GET", body) {
   let response;
   try {
-    response = await fetch("/api/wiring", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(details),
+    response = await fetch(`/api/wiring${path}`, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new Error("Can't reach the server. Check that the backend is running.");
@@ -21,3 +21,7 @@ export async function getWiring(details) {
   }
   return data;
 }
+
+export const getWiring = (details) => request("", "POST", details);
+export const loadForm = () => request("/saved");
+export const saveForm = (saved) => request("/saved", "PUT", saved);
